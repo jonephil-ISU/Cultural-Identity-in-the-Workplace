@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cultural Identity Within the Workplace</title>
+<style>
+  :root {
+    --navy: #12355B;
+    --terracotta: #C15B34;
+    --light-tan: #F7F4F0;
+    --light-blue: #EAF0F6;
+    --text: #2b2b2b;
+    --muted: #5a6472;
+    --border: #d8d2c8;
+    --green: #2E7D4F;
+    --genx: #6B8F71;
+    --millennial: #C15B34;
+    --genz: #7C5CBF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: var(--text);
+    background: #fff;
+    margin: 0;
+    padding: 0;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 20px 20px 60px; }
+  .topbar {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .topbar h1 { font-size: 1.1rem; margin: 0; }
+  .progress {
+    font-size: 0.85rem;
+    background: rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+  h2 {
+    color: var(--navy);
+    border-bottom: 3px solid var(--terracotta);
+    padding-bottom: 6px;
+    margin-top: 0;
+  }
+  h3 { color: var(--navy); margin-bottom: 6px; }
+  .card {
+    background: var(--light-tan);
+    border-left: 5px solid var(--terracotta);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .card.blue { background: var(--light-blue); border-left-color: var(--navy); }
+  .scenario-box {
+    background: #fff;
+    border: 2px solid var(--navy);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  .btn {
+    background: var(--terracotta);
+    color: #fff;
+    border: none;
+    padding: 11px 24px;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    margin-top: 14px;
+  }
+  .btn:hover { background: #a54a29; }
+  .btn:disabled { background: #ccc; cursor: not-allowed; }
+  .btn.secondary { background: #fff; color: var(--navy); border: 2px solid var(--navy); }
+  .btn.secondary:hover { background: var(--light-blue); }
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+  }
+  select, textarea, input[type=text] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.98rem;
+    margin-top: 6px;
+    margin-bottom: 14px;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  label { font-weight: 600; color: var(--navy); display: block; margin-top: 12px; }
+  .opt-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 8px 0;
+    font-size: 0.98rem;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--terracotta); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.correct { border-color: var(--green); background: #eaf7ee; }
+  .opt-btn.wrong { border-color: #B3261E; background: #fbeceb; }
+  .feedback {
+    margin-top: 10px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.right { background: #eaf7ee; border-left: 4px solid var(--green); color: #1c5233; }
+  .feedback.wrong { background: #fbeceb; border-left: 4px solid #B3261E; color: #7a1f19; }
+  .final-name-row { margin-bottom: 20px; }
+
+  /* Page 2: pattern reveal */
+  .reveal-track {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .reveal-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border);
+  }
+  .reveal-dot.active { background: var(--terracotta); }
+  .reveal-dot.done { background: var(--navy); }
+  .reveal-card {
+    border: 2px solid var(--navy);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .reveal-card .stage-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .reveal-card .stage-text { font-size: 1.15rem; font-weight: 600; color: var(--navy); }
+
+  /* Page 4: apps */
+  .gen-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .gen-tab {
+    flex: 1;
+    min-width: 100px;
+    padding: 12px;
+    text-align: center;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: #fff;
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .gen-tab.active-genx { border-color: var(--genx); color: var(--genx); background: #f1f6f2; }
+  .gen-tab.active-millennial { border-color: var(--millennial); color: var(--millennial); background: #fbeee7; }
+  .gen-tab.active-genz { border-color: var(--genz); color: var(--genz); background: #f2eefb; }
+  .app-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 600px) { .app-grid { grid-template-columns: 1fr; } }
+  .app-card {
+    border-radius: 10px;
+    padding: 16px;
+    border: 2px solid var(--border);
+    background: var(--light-tan);
+  }
+  .app-card h4 { margin: 0 0 6px 0; color: var(--navy); }
+  .app-card p { margin: 0; font-size: 0.92rem; color: var(--text); }
+  .app-card.selectable { cursor: pointer; transition: border-color 0.15s, background 0.15s; position: relative; }
+  .app-card.selectable:hover { border-color: var(--terracotta); }
+  .app-card.selectable.selected {
+    border-color: var(--green);
+    background: #eaf7ee;
+  }
+  .app-card.selectable.selected::after {
+    content: "✓ Selected";
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .app-select-count {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 4px 0 12px 0;
+  }
+
+  @media print {
+    .topbar, .btn, .no-print { display: none !important; }
+    .page { display: none !important; }
+    #printSheet { display: block !important; }
+  }
+  #printSheet { display: none; }
+  #printSheet h2 { margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Cultural Identity Within the Workplace</h1>
+  <div class="progress" id="progressTag">Page 1 of 6</div>
+</div>
+
+<div class="wrap">
+
+<!-- PAGE 1: TEASER -->
+<div class="page active" id="page1">
+  <h2>Every Generation Gets a Nickname</h2>
+  <p>Slacker. Entitled. Disengaged. Every generation entering the workforce has been handed a version of the American dream by the one before it, watched that promise break in its own specific way, and gotten stuck with a nasty label for how it coped.</p>
+
+  <div class="card">
+    <p>This activity walks through that pattern using your own generation first, then the other two. By the end, you'll separate what actually feels true to your own life from what feels like a label someone else stuck onto you.</p>
+  </div>
+
+  <label for="selfGenSelect">Your generation</label>
+  <select id="selfGenSelect">
+    <option value="">Select your generation...</option>
+    <option value="genx">Gen X</option>
+    <option value="millennial">Millennial</option>
+    <option value="genz">Gen Z</option>
+  </select>
+
+  <div class="nav-row">
+    <span></span>
+    <button class="btn" id="toPage2" onclick="beginPattern()" disabled>Begin</button>
+  </div>
+</div>
+
+<!-- PAGE 2: THE PATTERN -->
+<div class="page" id="page2">
+  <h2>The Pattern</h2>
+  <p id="patternIntro">Click through each stage.</p>
+  <div class="reveal-track" id="revealTrack"></div>
+  <div class="reveal-card" id="revealCard"></div>
+  <div class="nav-row">
+    <button class="btn secondary" onclick="goTo(1)">Back</button>
+    <button class="btn" id="revealNextBtn" onclick="advanceReveal()">Continue</button>
+  </div>
+</div>
+
+<!-- PAGE 3: THE BROKEN PROMISE -->
+<div class="page" id="page3">
+  <h2>The Broken Promise</h2>
+  <p>Each scenario below shows someone reacting after a promise broke, a job that didn't materialize, a plan that fell apart. Figure out what's actually happening: are they judging the person's character, or are they looking at the conditions and timing behind it?</p>
+  <div id="bpMini" class="progress" style="background:var(--light-blue); color:var(--navy); display:inline-block; margin-bottom: 10px;">Scenario 1 of 3</div>
+  <div id="bpContainer"></div>
+  <div class="nav-row">
+    <button class="btn secondary" onclick="goTo(2)">Back</button>
+    <button class="btn" id="bpNextPage" onclick="goTo(4)" disabled>Next: The Apps</button>
+  </div>
+</div>
+
+<!-- PAGE 4: THE RESPONSE BECOMES THE CULTURE -->
+<div class="page" id="page4">
+  <h2>The Response Becomes the Culture</h2>
+  <p>Nobody is born with a personality installed. People pick up habits and mindsets, apps, based on what's happening around them growing up. Pick a generation to see the apps it installed to survive, and how those apps became the culture we see at work today.</p>
+  <div class="gen-tabs">
+    <div class="gen-tab" id="tabgenx" onclick="showApps('genx')">Gen X</div>
+    <div class="gen-tab" id="tabmillennial" onclick="showApps('millennial')">Millennial</div>
+    <div class="gen-tab" id="tabgenz" onclick="showApps('genz')">Gen Z</div>
+  </div>
+  <div id="appGrid"></div>
+  <div class="nav-row">
+    <button class="btn secondary" onclick="goTo(3)">Back</button>
+    <button class="btn" onclick="goTo(5)">Next: Where Do You Fit</button>
+  </div>
+</div>
+
+<!-- PAGE 5: WHERE DO YOU FIT -->
+<div class="page" id="page5">
+  <h2>Where Do You Fit</h2>
+  <div id="selfGenRecap"></div>
+
+  <div class="nav-row">
+    <button class="btn secondary" onclick="goTo(4)">Back</button>
+    <button class="btn" onclick="goTo(6)">Next: Video Prep</button>
+  </div>
+</div>
+
+<!-- PAGE 6: VIDEO PREP AND DOWNLOAD -->
+<div class="page" id="page6">
+  <h2>Video Prep and Download</h2>
+
+  <p id="page6Intro" style="font-size:0.95rem; color:var(--muted);">These prompts structure your Panopto talking points. Answer them here, then download your PDF.</p>
+
+  <div class="card blue">
+    <h3>Your Selected Apps</h3>
+    <p><strong>Apps you selected as yours:</strong></p>
+    <p id="refOwnApps" style="white-space: pre-wrap;"><em>Nothing selected yet, go back to Page 5.</em></p>
+    <p><strong>Apps you selected to borrow:</strong></p>
+    <p id="refBorrowApps" style="white-space: pre-wrap;"><em>Nothing selected yet, go back to Page 5.</em></p>
+  </div>
+
+  <label for="q1">Explain why the apps you selected as yours actually feel true to your lived experience, and name any traits people assume about your generation that feel like a label that doesn't actually fit you.</label>
+  <textarea id="q1" placeholder="Type your response here..."></textarea>
+
+  <label for="q2">Explain the apps you selected to borrow from the other two generations. Why those specifically?</label>
+  <textarea id="q2" placeholder="Type your response here..."></textarea>
+
+  <label for="q3">Walk through the pattern for your own generation, the shock, the label, and how you'd actually describe it in your own words. Then pick one Broken Promise scenario from the activity and explain the difference between judging someone's character and understanding their conditions.</label>
+  <textarea id="q3" placeholder="Type your response here..."></textarea>
+
+  <label for="q4">What's one thing you're taking from this that changes how you'll think about someone from a different generation?</label>
+  <textarea id="q4" placeholder="Type your response here..."></textarea>
+
+  <div class="final-name-row">
+    <label for="studentName">Your name</label>
+    <input type="text" id="studentName" placeholder="First and last name">
+  </div>
+
+  <div class="nav-row">
+    <button class="btn secondary" onclick="goTo(5)">Back</button>
+    <button class="btn" onclick="downloadPDF()">Download PDF</button>
+  </div>
+</div>
+
+<!-- PRINT SHEET -->
+<div id="printSheet">
+  <h1 id="printName"></h1>
+  <h2>Where Do You Fit</h2>
+  <p><strong>Your generation:</strong> <span id="printSelfGen"></span></p>
+  <p><strong>Apps selected as mine:</strong> <span id="printOwnApps"></span></p>
+  <p><strong>Apps selected to borrow:</strong> <span id="printBorrowApps"></span></p>
+  <h2>Reflection</h2>
+  <p><strong>Why my apps feel true, and labels that don't fit:</strong> <span id="printQ1"></span></p>
+  <p><strong>Why I'd borrow those apps:</strong> <span id="printQ2"></span></p>
+  <p><strong>My generation's pattern, and character vs. conditions:</strong> <span id="printQ3"></span></p>
+  <p><strong>What I'm taking from this:</strong> <span id="printQ4"></span></p>
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+const GEN_LABELS = { genx: "Gen X", millennial: "Millennial", genz: "Gen Z" };
+
+function goTo(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+  document.getElementById('progressTag').textContent = 'Page ' + n + ' of 6';
+  if (n === 5) refreshFitRecap();
+  if (n === 6) refreshAppsSummary();
+  window.scrollTo(0, 0);
+}
+
+document.getElementById('selfGenSelect').addEventListener('change', function () {
+  document.getElementById('toPage2').disabled = !this.value;
+});
+
+/* ============ PAGE 2: THE PATTERN ============ */
+const PATTERN_DATA = {
+  genx: {
+    shock: "1987 stock market crash. The traditional corporate ladder Gen X was promised got pulled out from under them right as they were stepping onto it.",
+    label: "The outside label: \"Slacker.\" Low ambition, low loyalty, content with dead-end jobs.",
+    self: "The inside story: the corporate door was locked, so Gen X found a back door, independent film, DIY music, self-built careers. Not laziness. A workaround."
+  },
+  millennial: {
+    shock: "The 2008 Great Recession, followed about a decade later by COVID-19. Millennials did everything they were told to do, and the system still failed twice.",
+    label: "The outside label: \"Entitled.\" Unlucky. Complainers who can't handle adulthood.",
+    self: "The inside story: lower starting wages, more student debt than the generation before them, and major life milestones delayed for real financial reasons, not immaturity."
+  },
+  genz: {
+    shock: "A global pandemic, a sudden shift to remote work, and a severe cost-of-living crisis, all while trying to enter the workforce with no in-person mentorship to learn from.",
+    label: "The outside label: \"Disengaged.\" Entitled. Short attention span, no work ethic.",
+    self: "The inside story: they watched the exact same story fail two generations in a row and are asking for purpose, transparency, and flexibility before they trust the process again."
+  }
+};
+
+let revealOrder = [];
+let revealIndex = 0;
+let revealStage = 0; // 0=shock, 1=label, 2=self
+
+function beginPattern() {
+  const self = document.getElementById('selfGenSelect').value;
+  const others = ['genx', 'millennial', 'genz'].filter(g => g !== self);
+  revealOrder = [self, ...others];
+  revealIndex = 0;
+  revealStage = 0;
+  goTo(2);
+  renderReveal();
+}
+
+function renderReveal() {
+  const gen = revealOrder[revealIndex];
+  const data = PATTERN_DATA[gen];
+  const stages = [
+    { label: 'The Shock', text: data.shock },
+    { label: 'The Label', text: data.label },
+    { label: 'The Self', text: data.self }
+  ];
+  const introEl = document.getElementById('patternIntro');
+  const isOwn = revealIndex === 0;
+  introEl.textContent = isOwn
+    ? 'This is your generation, ' + GEN_LABELS[gen] + '. Click through each stage.'
+    : 'Now let\'s look at ' + GEN_LABELS[gen] + '.';
+
+  const track = document.getElementById('revealTrack');
+  track.innerHTML = '';
+  for (let i = 0; i < 3; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'reveal-dot' + (i < revealStage ? ' done' : i === revealStage ? ' active' : '');
+    track.appendChild(dot);
+  }
+
+  const card = document.getElementById('revealCard');
+  const s = stages[revealStage];
+  card.innerHTML = '<div class="stage-label">' + GEN_LABELS[gen] + ' &middot; ' + s.label + '</div><div class="stage-text">' + s.text + '</div>';
+
+  const nextBtn = document.getElementById('revealNextBtn');
+  if (revealStage < 2) {
+    nextBtn.textContent = 'Continue';
+  } else if (revealIndex < revealOrder.length - 1) {
+    nextBtn.textContent = 'Next Generation';
+  } else {
+    nextBtn.textContent = 'Next: The Broken Promise';
+  }
+}
+
+function advanceReveal() {
+  if (revealStage < 2) {
+    revealStage++;
+    renderReveal();
+  } else if (revealIndex < revealOrder.length - 1) {
+    revealIndex++;
+    revealStage = 0;
+    renderReveal();
+  } else {
+    goTo(3);
+  }
+}
+
+/* ============ PAGE 3: THE BROKEN PROMISE ============ */
+const bpScenarios = [
+  {
+    text: "A manager says, \"This new hire quit after four months. These days nobody wants to put in the work anymore, they just give up the second it gets hard.\"",
+    question: "What's actually happening in this reaction?",
+    options: [
+      { text: "The manager is judging the new hire's character instead of asking what conditions led to leaving.", correct: true, feedback: "Right. Nothing here actually explores why the person left, low pay, no clear path forward, a bad fit. The manager jumped straight to a character judgment." },
+      { text: "The manager is accurately describing a personality flaw common to an entire generation.", correct: false, feedback: "Not quite. One person quitting a job says nothing reliable about an entire generation's character. That leap is exactly the trap to watch for." },
+      { text: "The new hire probably was lazy, since that's the simplest explanation.", correct: false, feedback: "Not quite. The simplest explanation isn't always the accurate one. Conditions like pay, workload, and fit are just as likely, and more useful to actually investigate." },
+      { text: "This has nothing to do with generational patterns at all.", correct: false, feedback: "Not quite. Blaming character instead of conditions when a promise breaks is exactly the pattern this activity is about, even in a small, everyday moment like this one." }
+    ]
+  },
+  {
+    text: "Someone says, \"My parents bought a house at 26. I make more money than they did at that age and still can't afford one. I used to think that meant something was wrong with me.\"",
+    question: "What shifted in how this person is thinking about their situation?",
+    options: [
+      { text: "They moved from blaming their own character to recognizing the actual conditions they're working within.", correct: true, feedback: "Right. \"Something wrong with me\" is a character judgment aimed at themselves. Comparing the numbers directly is them recognizing the conditions have actually changed." },
+      { text: "They're just making excuses for not working hard enough.", correct: false, feedback: "Not quite. They're comparing actual earnings and actual outcomes, that's engaging with conditions, not making excuses." },
+      { text: "They're blaming their parents for their own situation.", correct: false, feedback: "Not quite. Nothing here blames the parents. It's a comparison of two different sets of economic conditions across two different points in time." },
+      { text: "This is an example of someone refusing to take responsibility.", correct: false, feedback: "Not quite. Recognizing that conditions changed isn't the same as refusing responsibility, it's actually a more accurate diagnosis of what's going on." }
+    ]
+  },
+  {
+    text: "A coworker says, \"I get why she asks so many questions about the 'why' behind every task. I used to think it was because she didn't trust me. Now I think she just never had anyone explain the big picture to her when she started out.\"",
+    question: "What does this reaction model?",
+    options: [
+      { text: "Looking past an initial character assumption toward the actual conditions that shaped someone's habits.", correct: true, feedback: "Right. The coworker caught themselves making a character assumption (doesn't trust me) and revised it once they considered the conditions that actually shaped the behavior." },
+      { text: "The coworker realizing the other person truly doesn't trust them.", correct: false, feedback: "Not quite. The coworker actually moved away from that assumption, not toward it." },
+      { text: "The coworker deciding the questions are simply annoying and unnecessary.", correct: false, feedback: "Not quite. There's no annoyance here, just a shift in understanding why the behavior happens in the first place." },
+      { text: "The coworker blaming the company for poor onboarding.", correct: false, feedback: "Not quite. This is close, missing mentorship is part of the conditions, but the coworker's focus is on understanding the individual, not assigning blame to the company." }
+    ]
+  }
+];
+let bpIndex = 0;
+
+function renderBP() {
+  const s = bpScenarios[bpIndex];
+  const container = document.getElementById('bpContainer');
+  document.getElementById('bpMini').textContent = 'Scenario ' + (bpIndex + 1) + ' of ' + bpScenarios.length;
+  const opts = shuffleArr(s.options);
+  container.innerHTML = '<div class="scenario-box"><p>' + s.text + '</p><p style="font-weight:600; color:var(--navy);">' + s.question + '</p><div id="bpOpts"></div><div class="feedback" id="bpFeedback"></div></div>';
+  const optsDiv = document.getElementById('bpOpts');
+  opts.forEach(o => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = o.text;
+    btn.onclick = () => answerBP(o, opts);
+    optsDiv.appendChild(btn);
+  });
+}
+
+function shuffleArr(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function answerBP(chosen, opts) {
+  const buttons = document.querySelectorAll('#bpOpts .opt-btn');
+  buttons.forEach(b => b.disabled = true);
+  const fb = document.getElementById('bpFeedback');
+  const idx = opts.findIndex(o => o.text === chosen.text);
+  buttons[idx].classList.add(chosen.correct ? 'correct' : 'wrong');
+  fb.textContent = chosen.feedback;
+  fb.className = 'feedback show ' + (chosen.correct ? 'right' : 'wrong');
+  if (chosen.correct) {
+    const contBtn = document.createElement('button');
+    contBtn.className = 'btn';
+    contBtn.textContent = (bpIndex < bpScenarios.length - 1) ? 'Continue' : 'Finish';
+    contBtn.onclick = () => {
+      if (bpIndex < bpScenarios.length - 1) {
+        bpIndex++;
+        renderBP();
+      } else {
+        document.getElementById('bpNextPage').disabled = false;
+        document.getElementById('bpContainer').innerHTML = '<div class="card"><h3>All three complete.</h3><p>Good work. Move on to see how these responses became culture.</p></div>';
+      }
+    };
+    fb.parentNode.insertBefore(contBtn, fb.nextSibling);
+  } else {
+    const retryBtn = document.createElement('button');
+    retryBtn.className = 'btn secondary';
+    retryBtn.textContent = 'Try Again';
+    retryBtn.onclick = () => {
+      buttons.forEach(b => { b.disabled = false; b.classList.remove('wrong', 'correct'); });
+      fb.className = 'feedback';
+      retryBtn.remove();
+    };
+    fb.parentNode.insertBefore(retryBtn, fb.nextSibling);
+  }
+}
+renderBP();
+
+/* ============ PAGE 4: APPS ============ */
+const APPS_DATA = {
+  genx: [
+    { name: "The DIY Career App", desc: "When the corporate front door closed, build your own back door instead of waiting for permission." },
+    { name: "The Independent Culture App", desc: "Self-made film, music, and business as legitimate paths, not consolation prizes." },
+    { name: "The Self-Reliance App", desc: "Figure it out yourself first. Ask for help only when you're truly stuck." },
+    { name: "The Skepticism App", desc: "Trust results, not promises. A broken promise once means proof matters more than a title or a mission statement." },
+    { name: "The Low-Maintenance App", desc: "Don't expect much hand-holding, and don't offer much either. Getting the job done quietly is enough." },
+    { name: "The Adaptability App", desc: "When the plan falls apart, build a new one fast instead of waiting for someone else to fix it." }
+  ],
+  millennial: [
+    { name: "The Systemic Critique App", desc: "Shift from \"I failed\" to \"the rules of this game are rigged.\" Look at the system, not just yourself." },
+    { name: "The Redefined Timeline App", desc: "Let go of the standard milestones and their standard ages. Build a timeline that fits your actual conditions." },
+    { name: "The Collaborative Effort App", desc: "Pool resources and information with peers instead of assuming you have to solve everything alone." },
+    { name: "The Digital Fluency App", desc: "Move fluidly between in-person and online worlds, the first generation to really live in both at once." },
+    { name: "The Purpose-Seeking App", desc: "Want work to mean something beyond the paycheck, since the paycheck alone stopped guaranteeing stability." },
+    { name: "The Community-Minded App", desc: "Value shared struggle and mutual support over individual competition, since going it alone didn't pay off." }
+  ],
+  genz: [
+    { name: "The Purpose and Transparency App", desc: "Ask for the why behind a task before committing fully. Refuse to work blindly." },
+    { name: "The Mobility App", desc: "Prioritize learning and experience across roles over long-term loyalty to one company." },
+    { name: "The Boundaries App", desc: "Protect mental health and personal time as a baseline requirement, not an optional extra." },
+    { name: "The Fast-Pivot App", desc: "Comfortable switching tools, platforms, and plans quickly. Change is the baseline, not the exception." },
+    { name: "The Radical Honesty App", desc: "Say what's actually true out loud, including when something isn't working, instead of pretending it's fine." },
+    { name: "The Community Care App", desc: "Check in on people's mental health directly, and expect the same to be checked in return." }
+  ]
+};
+
+function showApps(gen) {
+  ['genx', 'millennial', 'genz'].forEach(g => {
+    document.getElementById('tab' + g).classList.remove('active-genx', 'active-millennial', 'active-genz');
+  });
+  document.getElementById('tab' + gen).classList.add('active-' + gen);
+  const grid = document.getElementById('appGrid');
+  const apps = APPS_DATA[gen];
+  grid.innerHTML = '<div class="app-grid">' + apps.map(a =>
+    '<div class="app-card"><h4>' + a.name + '</h4><p>' + a.desc + '</p></div>'
+  ).join('') + '</div>';
+}
+showApps('genx');
+
+/* ============ PAGE 5: WHERE DO YOU FIT ============ */
+let selectedOwnApps = new Set();
+let selectedBorrowApps = new Set();
+
+function refreshFitRecap() {
+  const self = document.getElementById('selfGenSelect').value;
+  const el = document.getElementById('selfGenRecap');
+  if (!self) { el.innerHTML = ''; return; }
+
+  const otherGens = ['genx', 'millennial', 'genz'].filter(g => g !== self);
+
+  const buildSelectableBlock = (gen, title, selectionSet) => {
+    const apps = APPS_DATA[gen];
+    const cardsHtml = apps.map(a => {
+      const isSelected = selectionSet.has(gen + '::' + a.name);
+      return '<div class="app-card selectable' + (isSelected ? ' selected' : '') + '" data-gen="' + gen + '" data-app="' + a.name.replace(/"/g, '&quot;') + '" onclick="toggleApp(this, \'' + (selectionSet === selectedOwnApps ? 'own' : 'borrow') + '\')"><h4>' + a.name + '</h4><p>' + a.desc + '</p></div>';
+    }).join('');
+    return '<h3>' + title + '</h3><div class="app-grid">' + cardsHtml + '</div>';
+  };
+
+  let html = '<div class="card blue"><p>You identified as <strong>' + GEN_LABELS[self] + '</strong>. These questions are about your own story specifically, not a hypothetical.</p></div>';
+  html += '<p class="app-select-count">Click every app below that actually feels true to your own lived experience. Select as many or as few as fit.</p>';
+  html += buildSelectableBlock(self, GEN_LABELS[self] + ' (yours)', selectedOwnApps);
+
+  html += '<p class="app-select-count" style="margin-top:24px;">Now click any apps from the other two generations you could see yourself borrowing or learning from.</p>';
+  html += buildSelectableBlock(otherGens[0], GEN_LABELS[otherGens[0]], selectedBorrowApps);
+  html += buildSelectableBlock(otherGens[1], GEN_LABELS[otherGens[1]], selectedBorrowApps);
+
+  el.innerHTML = html;
+}
+
+function refreshAppsSummary() {
+  const ownList = Array.from(selectedOwnApps).map(k => k.split('::')[1]);
+  const borrowList = Array.from(selectedBorrowApps).map(k => k.split('::')[1]);
+  const ownEl = document.getElementById('refOwnApps');
+  const borrowEl = document.getElementById('refBorrowApps');
+  ownEl.innerHTML = ownList.length ? ownList.join(', ') : '<em>Nothing selected yet, go back to Page 5.</em>';
+  borrowEl.innerHTML = borrowList.length ? borrowList.join(', ') : '<em>Nothing selected yet, go back to Page 5.</em>';
+}
+
+function toggleApp(cardEl, which) {
+  const gen = cardEl.getAttribute('data-gen');
+  const app = cardEl.getAttribute('data-app');
+  const key = gen + '::' + app;
+  const set = which === 'own' ? selectedOwnApps : selectedBorrowApps;
+  if (set.has(key)) {
+    set.delete(key);
+    cardEl.classList.remove('selected');
+  } else {
+    set.add(key);
+    cardEl.classList.add('selected');
+  }
+}
+
+/* ============ PAGE 6: DOWNLOAD PDF ============ */
+function downloadPDF() {
+  refreshAppsSummary();
+
+  const name = document.getElementById('studentName').value || 'Student';
+  document.getElementById('printName').textContent = name + ' — Cultural Identity Within the Workplace';
+
+  const self = document.getElementById('selfGenSelect').value;
+  document.getElementById('printSelfGen').textContent = GEN_LABELS[self] || 'Not selected';
+  const ownAppsList = Array.from(selectedOwnApps).map(k => k.split('::')[1]).join(', ');
+  const borrowAppsList = Array.from(selectedBorrowApps).map(k => k.split('::')[1]).join(', ');
+  document.getElementById('printOwnApps').textContent = ownAppsList || 'None selected';
+  document.getElementById('printBorrowApps').textContent = borrowAppsList || 'None selected';
+
+  document.getElementById('printQ1').textContent = document.getElementById('q1').value || 'Not answered';
+  document.getElementById('printQ2').textContent = document.getElementById('q2').value || 'Not answered';
+  document.getElementById('printQ3').textContent = document.getElementById('q3').value || 'Not answered';
+  document.getElementById('printQ4').textContent = document.getElementById('q4').value || 'Not answered';
+
+  document.getElementById('printSheet').style.display = 'block';
+  window.print();
+  setTimeout(() => { document.getElementById('printSheet').style.display = 'none'; }, 500);
+}
+</script>
+</body>
+</html>
